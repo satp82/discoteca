@@ -544,7 +544,7 @@ function placeSp(){const b=document.querySelector('.bar');$('spbox').style.botto
 addEventListener('resize',()=>{if(!$('spbox').hidden)placeSp()});
 async function spPlay(list,i){
   if(!list||!list.length)return;
-  S.spq=list;S.spi=(i+list.length)%list.length;S.mode='sp';const it=list[S.spi];
+  S.spq=list;S.spi=(i+list.length)%list.length;S.mode='sp';const it=list[S.spi];S.spT=Date.now();
   audio.pause();$('spbox').hidden=false;document.body.classList.add('sp-on');placeSp();
   showNow({title:it.title,artist:it.artist,album:it.album,cover:it.img});render();
   const uri='spotify:track:'+it.sid,api=await spApi();
@@ -555,7 +555,7 @@ async function spPlay(list,i){
   else{spCtrl.loadUri(uri);setTimeout(()=>{try{spCtrl.play()}catch(e){}},400)}
 }
 function spUpd(e){
-  const d=(e&&e.data)||{};if(S.mode!=='sp')return;
+  const d=(e&&e.data)||{};if(S.mode!=='sp'||Date.now()-(S.spT||0)<3500)return;
   $('pp').textContent=d.isPaused?'▶':'❚❚';$('aside').classList.toggle('playing',!d.isPaused);
   if(d.duration>0){$('cur').textContent=fmt(d.position/1000)||'0:00';$('tot').textContent=fmt(d.duration/1000);$('sk').value=d.position/d.duration*1000}
   const it=S.spq&&S.spq[S.spi];
